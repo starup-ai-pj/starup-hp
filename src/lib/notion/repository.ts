@@ -4,6 +4,7 @@
  * プロパティの抽出（マッピング）は各ドメインが fields ヘルパで行い、ここには Notion DB 構造の知識を持たせない。
  */
 
+import { connection } from 'next/server'
 import { queryDatabase, getPageBlocks } from './client'
 import { NotionPage, NotionBlock } from './types'
 
@@ -34,17 +35,25 @@ interface RepositoryOptions {
 }
 
 export function createContentRepository<TListItem, TPost>(
-  databaseId: string,
+  /**
+   * 取得元の DB ID。環境変数から読むときは関数で渡す（読み込んだ時点ではなく、取得するときに読む）。
+   * ビルド時にはページのモジュールが読み込まれるが、AWS のビルドには Notion の値を渡さないため。
+   */
+  databaseIdOrGetter: string | (() => string),
   sorts: Sort[],
   mappers: ContentMappers<TListItem, TPost>,
   options?: RepositoryOptions
 ) {
+  const databaseId = () =>
+    typeof databaseIdOrGetter === 'function' ? databaseIdOrGetter() : databaseIdOrGetter
   const filterVisible = options?.filterVisible ?? ((pages) => pages)
   const orderListItems = options?.orderListItems ?? ((pages) => pages)
 
   /** 一覧を取得（sorts・公開フィルタ・並べ替え適用済み） */
   async function getAllForList(): Promise<TListItem[]> {
-    const pages = await queryDatabase(databaseId, { sorts })
+    // DB ID（環境変数）を読む前に、リクエストのたびに読むことを Next.js に伝える（client.ts の queryDatabase と同じ理由）
+    await connection()
+    const pages = await queryDatabase(databaseId(), { sorts })
     return orderListItems(filterVisible(pages)).map(mappers.toListItem)
   }
 
@@ -53,7 +62,8 @@ export function createContentRepository<TListItem, TPost>(
     const targetId = parseInt(id, 10)
     if (isNaN(targetId)) return null
 
-    const pages = await queryDatabase(databaseId)
+    await connection()
+    const pages = await queryDatabase(databaseId())
     const page = filterVisible(pages).find(
       (p) => mappers.getId(p) === String(targetId)
     )

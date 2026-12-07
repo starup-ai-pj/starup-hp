@@ -5,6 +5,10 @@ import { memberAssets } from '@/data/members'
 
 const SITE_URL = 'https://starup.co.jp'
 
+// リクエストのたびに作る。ビルドのときに Notion を読まないようにするため（AWS ではビルドに Notion の鍵を渡さない。
+// docs/infra/01-architecture.md）。あわせて、新しいお知らせ・求人がデプロイなしで載る
+export const dynamic = 'force-dynamic'
+
 type RouteMeta = Omit<MetadataRoute.Sitemap[number], 'url' | 'alternates'>
 
 /** 1 パスにつき ja(プレフィックスなし) と en(/en) の 2 エントリを hreflang 付きで生成する */

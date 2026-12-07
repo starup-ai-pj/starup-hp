@@ -44,7 +44,7 @@ function filterPublished(pages: NotionPage[]) {
 }
 
 const repository = createContentRepository<RecruitListItem, RecruitPost>(
-  requireEnv('NOTION_RECRUIT_DATABASE_ID'),
+  () => requireEnv('NOTION_RECRUIT_DATABASE_ID'),
   [{ property: 'Date', direction: 'descending' }],
   {
     getId: (page) => getUniqueId(page, 'ID'),

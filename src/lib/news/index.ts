@@ -22,7 +22,7 @@ export type { NewsPost, NewsListItem } from './types'
 const DEFAULT_IMAGE = '/images/news/news-detail.webp'
 
 const repository = createContentRepository<NewsListItem, NewsPost>(
-  requireEnv('NOTION_NEWS_DATABASE_ID'),
+  () => requireEnv('NOTION_NEWS_DATABASE_ID'),
   [{ property: 'Date', direction: 'descending' }],
   {
     getId: (page) => getUniqueId(page, 'ID'),
