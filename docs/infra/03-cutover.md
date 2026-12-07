@@ -176,4 +176,5 @@ aws cloudfront create-invalidation --paths "/*" --distribution-id \
 - お名前.com の DNS レコード（もう使われていない）を残すか決める。消すのは、NS が替わってから 1 週間ほどたってから
 - Vercel の starup-hp プロジェクトからドメインを外し、プロジェクトを消す（チームには `shintairiku-ig-4` もあるので、チームや Pro の契約はそのまま）
 - `.claude/skills/deploy` を、GitHub Actions（App Deploy）で出す手順に書き換える
+- アプリを `frontend/` に移して archaive-hp と同じ形にする（別 PR）。Dockerfile・`.dockerignore`・`app-deploy.yml` の `paths`・`.claude/skills` のパスも合わせて直す。Vercel を止めてからやる（Vercel はルートを前提にしているため）
 - Search Console でエラーが増えていないかを 2 週間ほど見る
