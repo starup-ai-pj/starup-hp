@@ -1,0 +1,36 @@
+{
+  "Comment": "starup01.jp: お名前.com のレコードを写す（2026-12-07 時点の dig と照合。docs/infra/03-cutover.md）。最後の 2 つは Vercel 向けの暫定で、切り替えの日に消す",
+  "Changes": [
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "starup01.jp.", "Type": "MX", "TTL": 3600,
+      "ResourceRecords": [{ "Value": "1 smtp.google.com." }] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "starup01.jp.", "Type": "TXT", "TTL": 3600,
+      "ResourceRecords": [
+        { "Value": "\"google-site-verification=rXWfBxVRPuV6DvxCUVnh6ROPtxZTzXQwOsVZusdaH7k\"" },
+        { "Value": "\"MS=ms38439070\"" },
+        { "Value": "\"v=spf1 include:_spf.google.com include:242831790.spf02.hubspotemail.net include:spf.protection.outlook.com include:amazonses.com ~all\"" }
+      ] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "_dmarc.starup01.jp.", "Type": "TXT", "TTL": 3600,
+      "ResourceRecords": [{ "Value": "\"v=DMARC1; p=none;\"" }] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "hs1-242831790._domainkey.starup01.jp.", "Type": "CNAME", "TTL": 3600,
+      "ResourceRecords": [{ "Value": "starup01-jp.hs12a.dkim.hubspotemail.net." }] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "hs2-242831790._domainkey.starup01.jp.", "Type": "CNAME", "TTL": 3600,
+      "ResourceRecords": [{ "Value": "starup01-jp.hs12b.dkim.hubspotemail.net." }] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "zysftglbgu5z5qwclsb46yrn47v5wvga._domainkey.starup01.jp.", "Type": "CNAME", "TTL": 3600,
+      "ResourceRecords": [{ "Value": "zysftglbgu5z5qwclsb46yrn47v5wvga.dkim.amazonses.com." }] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "oag4vxvzrvto54paoyqnvveh7akkkb5d._domainkey.starup01.jp.", "Type": "CNAME", "TTL": 3600,
+      "ResourceRecords": [{ "Value": "oag4vxvzrvto54paoyqnvveh7akkkb5d.dkim.amazonses.com." }] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "a7ktahdbeitb3ty4rbiwqyu5s2gccad6._domainkey.starup01.jp.", "Type": "CNAME", "TTL": 3600,
+      "ResourceRecords": [{ "Value": "a7ktahdbeitb3ty4rbiwqyu5s2gccad6.dkim.amazonses.com." }] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "tech.starup01.jp.", "Type": "NS", "TTL": 3600,
+      "ResourceRecords": [
+        { "Value": "ns-1266.awsdns-30.org." },
+        { "Value": "ns-1572.awsdns-04.co.uk." },
+        { "Value": "ns-17.awsdns-02.com." },
+        { "Value": "ns-844.awsdns-41.net." }
+      ] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "starup01.jp.", "Type": "A", "TTL": 300,
+      "ResourceRecords": [{ "Value": "216.150.1.1" }] } },
+    { "Action": "CREATE", "ResourceRecordSet": { "Name": "www.starup01.jp.", "Type": "CNAME", "TTL": 300,
+      "ResourceRecords": [{ "Value": "33fb5249f48b9772.vercel-dns-016.com." }] } }
+  ]
+}

@@ -102,5 +102,8 @@ public/                    # 画像・フォント・iframe 演出 HTML・規程
 
 ## デプロイ
 
-`npm run build` の成果物を Node サーバー（`npm run start`）または Vercel 等のホスティングにデプロイする。
-お知らせ・採用は動的取得（SSR）のため、ビルド時に上記の環境変数が利用可能である必要がある。
+AWS（CloudFront + Lambda）へ移している最中（#80）。構成と手順は `docs/infra/` を見ること。
+
+- main に入ると GitHub Actions の `App Deploy` がアプリを、`infra/` が変わると `Infra Deploy` がインフラ（AWS CDK）を出す
+- お知らせ・採用はリクエストのたびに Notion から取る。ビルドには Notion の環境変数は要らない（本番の値は SSM `/starup-hp/prod/*` から Lambda に渡る）
+- 切り替えが終わるまでは、`starup01.jp` は Vercel が返している（Vercel への手動デプロイは `.claude/skills/deploy`）
