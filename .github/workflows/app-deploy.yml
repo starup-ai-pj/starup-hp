@@ -1,0 +1,106 @@
+name: App Deploy
+
+# アプリ（Next.js）を AWS へ出す。構成は archaive-hp と同じ（docs/infra/01-architecture.md）
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'messages/**'
+      - 'content/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.ts'
+      - 'postcss.config.mjs'
+      - 'tsconfig.json'
+      - 'Dockerfile'
+      - '.dockerignore'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: app-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-1
+  ECR_REPOSITORY: starup-hp
+  LAMBDA_FUNCTION_NAME: starup-hp-nextjs
+  # CloudFront が S3 から直接返す public/ のフォルダ。infra/lib/app-stack.ts の PUBLIC_DIRS_ON_S3 と合わせる
+  PUBLIC_DIRS_ON_S3: images fonts icons docs
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::103731055161:role/starup-hp-app-deploy
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Fetch build args from SSM
+        id: ssm
+        run: |
+          get() { aws ssm get-parameter --name "/starup-hp/prod/$1" --query 'Parameter.Value' --output text; }
+          echo "site_url=$(get NEXT_PUBLIC_SITE_URL)" >> "$GITHUB_OUTPUT"
+          echo "bucket=$(get ASSET_BUCKET_NAME)" >> "$GITHUB_OUTPUT"
+          echo "dist_id=$(get CLOUDFRONT_DISTRIBUTION_ID)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }},${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ steps.ssm.outputs.site_url }}
+          # Lambda は provenance 付きのマニフェストを読めない
+          provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # 新しいイメージに切り替える前に上げておく（古いページが新しいファイルを取りに来ても、新しいページが古いファイルを取りに来ても困らない）
+      - name: Sync static assets to S3
+        run: |
+          CONTAINER_ID=$(docker create --platform linux/amd64 ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }})
+          docker cp "$CONTAINER_ID:/app/.next/static" /tmp/_next_static
+          docker rm "$CONTAINER_ID"
+          aws s3 sync /tmp/_next_static s3://${{ steps.ssm.outputs.bucket }}/_next/static/ \
+            --cache-control "public,max-age=31536000,immutable"
+
+      # public/ の画像などは同じ名前で差し替えることがあるので、1 日だけキャッシュさせる
+      - name: Sync public files to S3
+        run: |
+          for dir in $PUBLIC_DIRS_ON_S3; do
+            aws s3 sync "public/$dir" "s3://${{ steps.ssm.outputs.bucket }}/$dir/" \
+              --delete --cache-control "public,max-age=86400"
+          done
+
+      - name: Update Lambda function
+        run: |
+          aws lambda update-function-code \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }} \
+            --image-uri ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          aws lambda wait function-updated \
+            --function-name ${{ env.LAMBDA_FUNCTION_NAME }}
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ steps.ssm.outputs.dist_id }} \
+            --paths "/*"

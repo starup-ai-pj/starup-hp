@@ -1,0 +1,18 @@
+infra/
+.git/
+.github/
+.claude/
+.vercel/
+docs/
+scripts/perf/
+*.md
+
+# 環境変数ファイル。手元で docker build したときにローカルの値が混入し、
+# NEXT_PUBLIC_* がイメージへ焼き込まれるのを防ぐ。本番の値は SSM から渡す（docs/infra/01-architecture.md）。
+**/.env
+**/.env.*
+
+# ローカルのビルド成果物。COPY . . がコンテナ内の npm ci の結果を上書きしてしまう（macOS のネイティブバイナリが混入する）
+**/node_modules
+**/.next
+*.tsbuildinfo

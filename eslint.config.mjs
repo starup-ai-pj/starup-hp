@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // AWS CDK（別の package.json と tsconfig を持つ）
+      "infra/**",
     ],
   },
   {

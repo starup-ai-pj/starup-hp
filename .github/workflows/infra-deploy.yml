@@ -1,0 +1,78 @@
+name: Infra Deploy
+
+# AWS CDK（infra/）を出す。.github/ だけを変えたときは自動で走らないので、手で回すこと（docs/infra/03-cutover.md）
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: infra-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-1
+  AWS_ACCOUNT_ID: '103731055161'
+  ECR_REPOSITORY: starup-hp
+  # starup01.jp を Route 53 に移し、Vercel 向けの A / CNAME を消すまでは true（CloudFront の URL だけで動かす）。
+  # ドメインを向けるときに false にする → docs/infra/03-cutover.md
+  SKIP_DOMAIN: 'true'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: infra/package-lock.json
+
+      - name: Install dependencies
+        working-directory: infra
+        run: npm ci
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::103731055161:role/starup-hp-infra-deploy
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Lambda を作るにはイメージが要る。初回だけ、空のリポジトリに仮のイメージを入れる（あとで App Deploy が置き換える）
+      - name: Ensure ECR has an image (initial deploy)
+        run: |
+          IMAGE_COUNT=$(aws ecr describe-images --repository-name $ECR_REPOSITORY --query 'length(imageDetails)' --output text 2>/dev/null || echo "0")
+          if [ "$IMAGE_COUNT" = "0" ]; then
+            echo "No images in ECR — pushing a minimal placeholder"
+            aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+            docker pull public.ecr.aws/lambda/nodejs:22
+            docker tag public.ecr.aws/lambda/nodejs:22 $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:latest
+            docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:latest
+          else
+            echo "ECR already has $IMAGE_COUNT image(s) — skipping"
+          fi
+
+      # ECR リポジトリは CDK の管理外なので、ライフサイクルポリシーはここで当てる
+      - name: Apply ECR lifecycle policy
+        run: |
+          aws ecr put-lifecycle-policy \
+            --repository-name $ECR_REPOSITORY \
+            --lifecycle-policy-text file://infra/ecr-lifecycle-policy.json \
+            --output text --query 'repositoryName'
+
+      - name: CDK diff
+        working-directory: infra
+        run: npx cdk diff --all -c skipDomain=$SKIP_DOMAIN 2>&1 || true
+
+      - name: CDK deploy
+        working-directory: infra
+        run: npx cdk deploy --all -c skipDomain=$SKIP_DOMAIN --require-approval never
