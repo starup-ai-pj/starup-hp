@@ -4,6 +4,7 @@
  */
 
 import { Client } from '@notionhq/client'
+import { connection } from 'next/server'
 import {
   BlockObjectResponse,
   PartialBlockObjectResponse,
@@ -59,6 +60,10 @@ export async function queryDatabase(
     filter?: any
   }
 ): Promise<NotionPage[]> {
+  // リクエストのたびに読む（ビルド時に先読みしない）ことを、鍵を読む前に Next.js に伝える。
+  // 下の fetch の no-store でも同じ扱いになるが、それより先に鍵が無くて落ちると、ビルドが失敗する
+  // （AWS のビルドには Notion の鍵を渡さない。docs/infra/01-architecture.md）
+  await connection()
   const apiKey = requireEnv('NOTION_API_KEY')
   const NOTION_API_VERSION = '2022-06-28'
   const NOTION_API_BASE_URL = 'https://api.notion.com/v1'
