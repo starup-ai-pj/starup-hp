@@ -16,7 +16,7 @@ export AWS_PROFILE=103731055161_AdministratorAccess AWS_REGION=ap-northeast-1
 aws sts get-caller-identity --query Account --output text   # → 103731055161
 ```
 
-## 1. ECR のリポジトリを作る
+## 1. ECR のリポジトリを作る（2026-12-07 実施済み）
 
 Lambda を作るときにイメージが要るので、CDK より先に作る（CDK は名前で引くだけ）。
 
@@ -24,7 +24,7 @@ Lambda を作るときにイメージが要るので、CDK より先に作る（
 aws ecr create-repository --repository-name starup-hp
 ```
 
-## 2. SSM に設定値を入れる
+## 2. SSM に設定値を入れる（2026-12-07 実施済み）
 
 値は Vercel の starup-hp プロジェクト（Settings → Environment Variables の Production）と同じもの。手元の `.env.local` はダミーなので使わない。
 
@@ -37,7 +37,7 @@ put NOTION_DATA_SOURCE_ID         '<Vercel の値>'
 put NOTION_RECRUIT_DATA_SOURCE_ID '<Vercel の値>'
 put SLACK_BOT_TOKEN               '<Vercel の値>'
 put SLACK_CHANNEL_ID              '<Vercel の値>'
-put NEXT_PUBLIC_SITE_URL          'https://www.starup01.jp'
+put NEXT_PUBLIC_SITE_URL          'https://www.starup01.jp/'   # Vercel と同じ（末尾の / も）
 ```
 
 入ったか（8 個あること）:
@@ -46,7 +46,7 @@ put NEXT_PUBLIC_SITE_URL          'https://www.starup01.jp'
 aws ssm get-parameters-by-path --path /starup-hp/prod --query 'Parameters[].Name' --output table
 ```
 
-## 3. 1 回目のデプロイを手元から行う
+## 3. 1 回目のデプロイを手元から行う（2026-12-07 実施済み）
 
 GitHub Actions が使う IAM ロールはまだ無いので、1 回目だけは手元から入れる。このブランチ（または main）で:
 
@@ -60,8 +60,15 @@ docker push $REG/starup-hp:latest
 
 cd infra
 npm ci
+# CDK は SSO のプロファイルをそのまま読めない（"no credentials have been configured" で何もせずに終わる）。
+# 一時的な認証情報を環境変数に書き出してから動かす
+eval "$(aws configure export-credentials --profile 103731055161_AdministratorAccess --format env)"
+unset AWS_PROFILE
 npx cdk deploy --all -c skipDomain=true
 ```
+
+2026-12-07 に実施済み。仮の URL は `https://d2x4r5y8v6jar0.cloudfront.net`（Distribution `E2CGQTUY5KE2MB`）。
+App Deploy が本物のイメージに置き換えるまでは、仮のイメージなので 502 が返る。
 
 10 分ほど（CloudFront が大半）。できるもの: IAM ロール 2 つ・Lambda・CloudFront・S3・SNS・アラーム・CDK が書き出す SSM 4 つ。
 最後に出る `StarupHpAppStack.DistributionDomainName`（`xxxx.cloudfront.net`）が仮の URL。

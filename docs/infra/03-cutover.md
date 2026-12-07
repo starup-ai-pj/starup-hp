@@ -99,6 +99,7 @@ A-4 から 2 日以上たってから。アクセスの少ない時間に。
 
 ```bash
 cd infra
+eval "$(aws configure export-credentials --profile 103731055161_AdministratorAccess --format env)"; unset AWS_PROFILE   # CDK は SSO のプロファイルを直接読めない
 npx cdk deploy StarupHpCertificateStack --exclusively -c skipDomain=false
 ```
 
