@@ -20,9 +20,9 @@ env:
   AWS_REGION: ap-northeast-1
   AWS_ACCOUNT_ID: '103731055161'
   ECR_REPOSITORY: starup-hp
-  # starup01.jp を Route 53 に移し、Vercel 向けの A / CNAME を消すまでは true（CloudFront の URL だけで動かす）。
-  # ドメインを向けるときに false にする → docs/infra/03-cutover.md
-  SKIP_DOMAIN: 'true'
+  # false: www.starup01.jp・starup01.jp を CloudFront に向ける（2026-12-07 に切り替え。#80）。
+  # Vercel に戻すときは true にして、手で Infra Deploy を回す → docs/infra/03-cutover.md の「戻し方」
+  SKIP_DOMAIN: 'false'
 
 jobs:
   deploy:

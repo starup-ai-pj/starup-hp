@@ -35,9 +35,9 @@ JSON に入っているもの:
 | `<SES のトークン>._domainkey` × 3 | CNAME | `…dkim.amazonses.com` | archaive-hp の自動返信（送信元 `info-archaive@starup01.jp`） |
 | `tech` | NS | Route 53 の 4 つ | TechBlog（`tech.starup01.jp`。同じアカウントの別のゾーンに任せている） |
 | `starup01.jp` | A | `216.150.1.1`（TTL 300） | **暫定。** Vercel。B で消す |
-| `www` | CNAME | `…vercel-dns-016.com.`（TTL 300） | **暫定。** Vercel。B で消す |
+| `www` | CNAME | `…vercel-dns-016.com.`（TTL 300） | **暫定。** Vercel。B-1 の前に A `216.150.1.1` に替えた（CAA のため）。B で消す |
 
-### A-2. Route 53 にゾーンを作り、レコードを入れる
+### A-2. Route 53 にゾーンを作り、レコードを入れる（2026-12-07 実施済み。ゾーン ID `Z0610877982YFLSEOI1C`）
 
 ```bash
 export AWS_PROFILE=103731055161_AdministratorAccess AWS_REGION=ap-northeast-1
@@ -73,7 +73,7 @@ EOF
 SES の DKIM のトークンは `aws sesv2 get-email-identity --email-identity starup01.jp --query 'DkimAttributes.Tokens'` と同じであること。
 `tech.starup01.jp NS` は委任なので `+short` だと空で返ることがある。`dig NS tech.starup01.jp @$NS` で 4 つ出れば OK。
 
-### A-4. お名前.com でネームサーバーを Route 53 に替える
+### A-4. お名前.com でネームサーバーを Route 53 に替える（2026-12-07 実施済み。約 20 分で JPRS に反映）
 
 お名前.com Navi → ドメイン → ネームサーバーの変更 → `starup01.jp` → 「他のネームサーバーを利用」に A-2 の 4 つを入れる。
 
@@ -93,9 +93,16 @@ dig +short NS starup01.jp @8.8.8.8       # → awsdns の 4 つ（キャッシ�
 
 ## B. 切り替え（サイトが 10〜15 分止まる）
 
+以下のコマンドは、ゾーン ID を入れてから使う:
+
+```bash
+export AWS_PROFILE=103731055161_AdministratorAccess AWS_REGION=ap-northeast-1
+ZONE_ID=Z0610877982YFLSEOI1C
+```
+
 A-4 から 2 日以上たってから。アクセスの少ない時間に。
 
-### B-1. 前もって証明書を作っておく（止まる時間を短くする）
+### B-1. 前もって証明書を作っておく（止まる時間を短くする）（2026-12-08 実施済み）
 
 ```bash
 cd infra
@@ -103,7 +110,10 @@ eval "$(aws configure export-credentials --profile 103731055161_AdministratorAcc
 npx cdk deploy StarupHpCertificateStack --exclusively -c skipDomain=false
 ```
 
-証明書（`starup01.jp`・`www.starup01.jp`）が us-east-1 にでき、Route 53 で検証される（数分）。`cdk.context.json` にゾーンの引き当てが書き込まれるので、コミットする。
+証明書（`starup01.jp`・`www.starup01.jp`）が us-east-1 にでき、Route 53 で検証される（数分）。
+
+> **2026-12-08 に引っかかった（CAA）。** www が Vercel への CNAME のままだと、ACM は CNAME の先（Vercel のドメイン）の CAA を見る。そこには Let's Encrypt・Google・Sectigo・GlobalSign しか許されていないので、検証が即 `FAILED` になる。
+> www を、素のドメインと同じ Vercel の A（`216.150.1.1`）に替えてから作り直したら通った（Vercel はその IP でも www を正しい証明書で返す。`curl --resolve www.starup01.jp:443:216.150.1.1 https://www.starup01.jp/` で確かめた）。`cdk.context.json` にゾーンの引き当てが書き込まれるので、コミットする。
 
 ### B-2. `SKIP_DOMAIN` を外す PR を作っておく（まだマージしない）
 
@@ -114,7 +124,7 @@ npx cdk deploy StarupHpCertificateStack --exclusively -c skipDomain=false
 ```bash
 aws route53 change-resource-record-sets --hosted-zone-id $ZONE_ID --change-batch '{"Changes":[
   {"Action":"DELETE","ResourceRecordSet":{"Name":"starup01.jp.","Type":"A","TTL":300,"ResourceRecords":[{"Value":"216.150.1.1"}]}},
-  {"Action":"DELETE","ResourceRecordSet":{"Name":"www.starup01.jp.","Type":"CNAME","TTL":300,"ResourceRecords":[{"Value":"33fb5249f48b9772.vercel-dns-016.com."}]}}]}'
+  {"Action":"DELETE","ResourceRecordSet":{"Name":"www.starup01.jp.","Type":"A","TTL":300,"ResourceRecords":[{"Value":"216.150.1.1"}]}}]}'
 ```
 
 `DELETE` は今の値・TTL と完全に同じでないと失敗する。`aws route53 list-resource-record-sets --hosted-zone-id $ZONE_ID` で先に見る。
@@ -154,7 +164,7 @@ Vercel のプロジェクトとドメインの設定を残している間だけ�
    ```bash
    aws route53 change-resource-record-sets --hosted-zone-id $ZONE_ID --change-batch '{"Changes":[
      {"Action":"UPSERT","ResourceRecordSet":{"Name":"starup01.jp.","Type":"A","TTL":300,"ResourceRecords":[{"Value":"216.150.1.1"}]}},
-     {"Action":"UPSERT","ResourceRecordSet":{"Name":"www.starup01.jp.","Type":"CNAME","TTL":300,"ResourceRecords":[{"Value":"33fb5249f48b9772.vercel-dns-016.com."}]}}]}'
+     {"Action":"UPSERT","ResourceRecordSet":{"Name":"www.starup01.jp.","Type":"A","TTL":300,"ResourceRecords":[{"Value":"216.150.1.1"}]}}]}'
    ```
 
 ### AWS の中で前の版に戻すだけ

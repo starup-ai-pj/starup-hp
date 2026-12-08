@@ -1,1 +1,6 @@
-{}
+{
+  "hosted-zone:account=103731055161:domainName=starup01.jp:region=us-east-1": {
+    "Id": "/hostedzone/Z0610877982YFLSEOI1C",
+    "Name": "starup01.jp."
+  }
+}
