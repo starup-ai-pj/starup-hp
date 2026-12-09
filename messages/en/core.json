@@ -3,7 +3,34 @@
     "title": "STARUP - Redesigning the structures of industry and culture",
     "description": "Redesigning the structures of industry and culture. A startup creating the future through AI technology and innovation.",
     "ogDescription": "Redesigning the structures of industry and culture.",
-    "keywords": "startup,AI,technology,innovation,DX,digital transformation"
+    "keywords": "startup,AI,technology,innovation,DX,digital transformation",
+    "pages": {
+      "about": {
+        "title": "About | STARUP",
+        "description": "About STAR UP Inc. — our vision, company information, and history."
+      },
+      "news": {
+        "title": "News | STARUP",
+        "description": "News from STAR UP Inc. — press releases, media coverage, awards, events, and more."
+      },
+      "member": {
+        "title": "Members | STARUP",
+        "description": "Meet the members and advisors of STARUP, with their backgrounds and interviews."
+      },
+      "contact": {
+        "title": "Contact | STARUP",
+        "description": "Contact form for STAR UP Inc. Send us your inquiries about our services or partnerships."
+      },
+      "newsTitleSuffix": "STARUP",
+      "informationSecurityPolicy": {
+        "title": "Information Security Policy | STARUP",
+        "description": "The information security policy of STAR UP Inc."
+      },
+      "recruitmentDisclosure": {
+        "title": "Disclosure under the Fee-charging Employment Placement Business | STARUP",
+        "description": "Information disclosed by STAR UP Inc. under the fee-charging employment placement business."
+      }
+    }
   },
   "nav": {
     "about": "About",

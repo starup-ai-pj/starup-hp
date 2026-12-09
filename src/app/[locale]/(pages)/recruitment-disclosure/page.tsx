@@ -1,15 +1,18 @@
-import { setRequestLocale } from 'next-intl/server'
+import { pageMetadata } from '@/lib/seo'
+import type { Metadata } from 'next'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import RecruitmentDisclosureSection from '@/components/sections/recruitment-disclosure/RecruitmentDisclosureSection'
 
-export const metadata = {
-  title: '有料職業紹介事業に基づく情報公開 | STAR UP',
-  description: '株式会社STAR UPの有料職業紹介事業に基づく情報公開',
-}
-
 interface RecruitmentDisclosurePageProps {
   params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata({ params }: RecruitmentDisclosurePageProps): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'metadata.pages.recruitmentDisclosure' })
+  return pageMetadata({ locale, path: '/recruitment-disclosure', title: t('title'), description: t('description') })
 }
 
 export default async function RecruitmentDisclosurePage({ params }: RecruitmentDisclosurePageProps) {

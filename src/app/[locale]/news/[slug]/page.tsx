@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation'
-import { setRequestLocale } from 'next-intl/server'
+import type { Metadata } from 'next'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { pageMetadata } from '@/lib/seo'
 import { getNewsPostById, getAllNewsIds } from '@/lib/news'
 import { routing } from '@/i18n/routing'
 import MarkdownBody from '@/components/content/MarkdownBody'
@@ -14,6 +16,22 @@ interface NewsPostPageProps {
 /** 記事はリポジトリのファイルなので、ビルド時に全部作る */
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) => getAllNewsIds().map((slug) => ({ locale, slug })))
+}
+
+export async function generateMetadata({ params }: NewsPostPageProps): Promise<Metadata> {
+  const { locale, slug } = await params
+  const post = await getNewsPostById(slug)
+  if (!post) return { robots: { index: false, follow: false } }
+  const t = await getTranslations({ locale, namespace: 'metadata.pages' })
+  return pageMetadata({
+    locale,
+    path: `/news/${post.id}`,
+    title: `${post.title} | ${t('newsTitleSuffix')}`,
+    description: post.summary || post.title,
+    image: post.thumbnail,
+    type: 'article',
+    publishedTime: post.date,
+  })
 }
 
 export default async function NewsPostPage({ params }: NewsPostPageProps) {

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { pageMetadata } from '@/lib/seo'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import HeroAiMakerSection from '@/components/sections/recruit/landing/HeroAiMakerSection'
@@ -19,26 +20,15 @@ export async function generateMetadata({ params }: RecruitPageProps): Promise<Me
   const t = await getTranslations({ locale, namespace: 'sections.recruit.landing.metadata' })
 
   return {
-    title: t('title'),
-    description: t('description'),
-    keywords: t('keywords').split(','),
-    alternates: {
-      canonical: locale === 'ja' ? '/recruit' : '/en/recruit',
-      languages: { ja: '/recruit', en: '/en/recruit' },
-    },
-    openGraph: {
+    ...pageMetadata({
+      locale,
+      path: '/recruit',
       title: t('title'),
-      description: t('ogDescription'),
-      url: locale === 'ja' ? '/recruit' : '/en/recruit',
-      images: ['/images/recruit/hero.jpg'],
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('title'),
-      description: t('ogDescription'),
-      images: ['/images/recruit/hero.jpg'],
-    },
+      description: t('description'),
+      ogDescription: t('ogDescription'),
+      image: '/images/recruit/hero.jpg',
+      keywords: t('keywords').split(','),
+    }),
   }
 }
 

@@ -1,13 +1,21 @@
+import { pageMetadata } from '@/lib/seo'
+import type { Metadata } from 'next'
 import Header from "@/components/layout/Header"
 import MemberListSection from "@/components/sections/member/MemberListSection"
 import Footer from "@/components/layout/Footer"
 import { getMembers } from "@/data/members"
 import { getAdvisors } from "@/data/advisors"
 import { getInterviewPreview, hasInterview } from "@/lib/interview"
-import { setRequestLocale } from "next-intl/server"
+import { getTranslations, setRequestLocale } from "next-intl/server"
 
 interface MemberPageProps {
   params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata({ params }: MemberPageProps): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'metadata.pages.member' })
+  return pageMetadata({ locale, path: '/member', title: t('title'), description: t('description') })
 }
 
 export default async function MemberPage({ params }: MemberPageProps) {

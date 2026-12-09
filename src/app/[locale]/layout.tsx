@@ -9,6 +9,7 @@ import PageTransition from "@/components/layout/PageTransition";
 import CustomCursor from "@/components/layout/CustomCursor";
 import { Toaster } from "react-hot-toast";
 import { routing } from "@/i18n/routing";
+import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,34 +50,28 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
 
+  // canonical・hreflang・og:url はページごとに出す（src/lib/seo.ts の pageMetadata）。
+  // ここに置くと、上書きしていないページが全部トップを名乗ってしまう。
   return {
-    metadataBase: new URL("https://starup.co.jp"),
+    metadataBase: new URL(SITE_URL),
     title: t("title"),
     description: t("description"),
-    keywords: t("keywords").split(","),
     authors: [{ name: "STARUP" }],
     creator: "STARUP",
     publisher: "STARUP",
-    alternates: {
-      canonical: locale === "ja" ? "/" : "/en",
-      languages: {
-        ja: "/",
-        en: "/en",
-        "x-default": "/",
-      },
-    },
     openGraph: {
       title: t("title"),
       description: t("ogDescription"),
-      url: locale === "ja" ? "https://starup.co.jp" : "https://starup.co.jp/en",
-      siteName: "STARUP",
+      siteName: SITE_NAME,
       locale: locale === "ja" ? "ja_JP" : "en_US",
       type: "website",
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: t("title"),
       description: t("ogDescription"),
+      images: [DEFAULT_OG_IMAGE],
       creator: "@starup01",
     },
     robots: {
@@ -89,9 +84,6 @@ export async function generateMetadata({
         "max-image-preview": "large",
         "max-snippet": -1,
       },
-    },
-    verification: {
-      google: "google-site-verification-code",
     },
     icons: {
       icon: [

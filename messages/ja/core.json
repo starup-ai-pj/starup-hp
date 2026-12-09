@@ -3,7 +3,34 @@
     "title": "STARUP - Redesigning the structures of industry and culture",
     "description": "産業と文化の構造を再構築する。AI技術とイノベーションで未来を創造するスタートアップ企業です。",
     "ogDescription": "産業と文化の構造を再構築する。",
-    "keywords": "スタートアップ,AI,テクノロジー,イノベーション,DX,デジタル変革"
+    "keywords": "スタートアップ,AI,テクノロジー,イノベーション,DX,デジタル変革",
+    "pages": {
+      "about": {
+        "title": "会社概要 | STARUP",
+        "description": "株式会社STAR UPの会社概要。ビジョン、会社情報、沿革をご紹介します。"
+      },
+      "news": {
+        "title": "お知らせ | STARUP",
+        "description": "株式会社STAR UPのお知らせ。プレスリリース、メディア掲載、受賞、イベント出展などの最新情報をお届けします。"
+      },
+      "member": {
+        "title": "メンバー | STARUP",
+        "description": "STARUPのメンバーと顧問をご紹介します。一人ひとりの経歴やインタビューをご覧いただけます。"
+      },
+      "contact": {
+        "title": "お問い合わせ | STARUP",
+        "description": "株式会社STAR UPへのお問い合わせフォームです。サービスや協業などのご相談はこちらからお送りください。"
+      },
+      "newsTitleSuffix": "STARUP",
+      "informationSecurityPolicy": {
+        "title": "情報セキュリティ基本方針 | STARUP",
+        "description": "株式会社STAR UPの情報セキュリティ基本方針"
+      },
+      "recruitmentDisclosure": {
+        "title": "有料職業紹介事業に基づく情報公開 | STARUP",
+        "description": "株式会社STAR UPの有料職業紹介事業に基づく情報公開"
+      }
+    }
   },
   "nav": {
     "about": "About",
