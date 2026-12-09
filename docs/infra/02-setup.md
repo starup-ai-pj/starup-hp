@@ -31,8 +31,6 @@ aws ecr create-repository --repository-name starup-hp
 ```bash
 put() { aws ssm put-parameter --name "/starup-hp/prod/$1" --type String --value "$2" --overwrite --query Version --output text; }
 put NOTION_API_KEY                '<Vercel の値>'
-put NOTION_NEWS_DATABASE_ID       '<Vercel の値>'
-put NOTION_RECRUIT_DATABASE_ID    '<Vercel の値>'
 put NOTION_DATA_SOURCE_ID         '<Vercel の値>'
 put NOTION_RECRUIT_DATA_SOURCE_ID '<Vercel の値>'
 put SLACK_BOT_TOKEN               '<Vercel の値>'
@@ -40,7 +38,7 @@ put SLACK_CHANNEL_ID              '<Vercel の値>'
 put NEXT_PUBLIC_SITE_URL          'https://www.starup01.jp/'   # Vercel と同じ（末尾の / も）
 ```
 
-入ったか（8 個あること）:
+入ったか（6 個あること。2026-12 までは記事用の Notion の DB ID も 2 つあった）:
 
 ```bash
 aws ssm get-parameters-by-path --path /starup-hp/prod --query 'Parameters[].Name' --output table
