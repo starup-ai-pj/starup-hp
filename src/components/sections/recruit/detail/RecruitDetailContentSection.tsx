@@ -4,17 +4,20 @@ import { useTranslations } from 'next-intl'
 import { RecruitPost, RecruitListItem } from '@/lib/recruit'
 import RecruitItem from '@/components/sections/recruit/detail/RecruitItem'
 import TransitionLink from '@/components/ui/TransitionLink'
-import NotionBlockRenderer from '@/components/notion/NotionBlockRenderer'
+import type { ReactNode } from 'react'
+import { formatDotDate } from '@/lib/content/format-date'
 import Image from 'next/image'
 
 interface RecruitDetailContentSectionProps {
+  /** 本文。ページ（サーバー側）で Markdown から作って渡す */
+  body: ReactNode
   post: RecruitPost
   allRecruits: RecruitListItem[]
 }
 
 const SELECTION_STEP_NUMBERS = ['01', '02', '03', '04', '05'] as const
 
-export default function RecruitDetailContentSection({ post, allRecruits }: RecruitDetailContentSectionProps) {
+export default function RecruitDetailContentSection({ post, allRecruits, body }: RecruitDetailContentSectionProps) {
   const t = useTranslations('sections.recruit.detail')
 
   const selectionSteps = SELECTION_STEP_NUMBERS.map((num, i) => ({
@@ -108,7 +111,7 @@ export default function RecruitDetailContentSection({ post, allRecruits }: Recru
             <div className="col-span-2">
               <div className="text-right">
                 <div className="text-sm text-gray-500 mb-2">
-                  {new Date(post.date).toLocaleDateString('ja-JP', { year: 'numeric', month: 'short', day: 'numeric' }).replace(/年|月/g, '').toUpperCase()}
+                  {formatDotDate(post.date)}
                 </div>
                 <div className="text-xs text-gray-400 mb-1">
                   {new Date(post.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }).toUpperCase()}
@@ -147,7 +150,7 @@ export default function RecruitDetailContentSection({ post, allRecruits }: Recru
               prose-h2:text-xl prose-h2:mt-10 prose-h2:mb-4 prose-h2:pb-2 prose-h2:border-b prose-h2:border-gray-200
               prose-h3:text-lg prose-h3:mt-6 prose-h3:mb-3
             ">
-              <NotionBlockRenderer blocks={post.blocks} />
+              {body}
             </div>
           </div>
 
@@ -159,7 +162,7 @@ export default function RecruitDetailContentSection({ post, allRecruits }: Recru
                 prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:pb-3 prose-h2:border-b prose-h2:border-gray-200
                 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4
               ">
-                <NotionBlockRenderer blocks={post.blocks} />
+                {body}
               </div>
             </div>
 

@@ -14,7 +14,7 @@
 | 言語 / UI | TypeScript 5 / React 19 |
 | スタイル | Tailwind CSS v4 |
 | アニメーション | GSAP（ScrollTrigger）、three.js（3D演出） |
-| CMS / データ | Notion API（`@notionhq/client`）、Markdown（インタビュー）、静的データ（`src/data`） |
+| CMS / データ | Markdown（お知らせ・求人・インタビュー。`content/`）、静的データ（`src/data`）。フォームの登録先だけ Notion API |
 | 通知 | Slack（お問い合わせ受信時） |
 
 ## セットアップ
@@ -29,13 +29,11 @@ npm run dev                         # http://localhost:3000
 
 ### 環境変数（`.env.local`）
 
-Notion へのアクセスには、Notion で作成した Integration を対象データベースに接続（Connections に追加）しておく必要がある。
+Notion はフォームの登録先にだけ使う。Notion で作成した Integration を、登録先のデータベースに接続（Connections に追加）しておく必要がある。
 
 | 変数 | 用途 |
 |---|---|
-| `NOTION_API_KEY` | Notion Integration トークン（全 Notion 連携で使用） |
-| `NOTION_NEWS_DATABASE_ID` | お知らせ一覧・詳細の取得元 DB（表示） |
-| `NOTION_RECRUIT_DATABASE_ID` | 採用情報一覧・詳細の取得元 DB（表示） |
+| `NOTION_API_KEY` | Notion Integration トークン（フォームの登録で使用） |
 | `NOTION_DATA_SOURCE_ID` | お問い合わせフォームの登録先（`/api/contact`） |
 | `NOTION_RECRUIT_DATA_SOURCE_ID` | 採用応募フォームの登録先（`/api/recruit`） |
 | `SLACK_BOT_TOKEN` | お問い合わせ受信を Slack 通知する Bot トークン |
@@ -61,7 +59,7 @@ src/
   components/
     layout/                # アプリ外枠（Header / Footer / PageTransition / CustomCursor）
     ui/                    # 汎用プリミティブ（Breadcrumb / Select / TransitionLink / TypingText / ShareButtons）
-    notion/                # Notion 本文レンダリング（NotionBlockRenderer / CodeBlock）
+    content/               # お知らせ・求人の本文（Markdown）の表示（MarkdownBody）
     animation/             # 重めの 3D 演出（interactive-blackhole）
     sections/              # 画面単位のセクション
       common/              #   複数ページ共有（ContactSection / JoinUsSection）
@@ -69,9 +67,11 @@ src/
       recruit/             #   landing / jobs / apply / detail / culture（URL構造をミラー）
   data/                    # 静的コンテンツ（members / services / company / history / culture）
   lib/
-    notion/                # 汎用 Notion カーネル（client / fields / repository / types）
-    news/  recruit/        # Notion 由来のデータ層（index + types）— DB 構造の知識を各ドメインに閉じる
+    content/               # content/<種類>/*.md を読む共通部品・日付の表示
+    news/  recruit/        # content/news・content/recruit のデータ層（index + types）
     interview/             # content/interview/*.md のパース
+content/news/              # お知らせ（Markdown。1 記事 1 ファイル。書き方は docs/content/README.md）
+content/recruit/           # 求人（同上）
 content/interview/         # メンバーインタビュー本文（Markdown）
 public/                    # 画像・フォント・iframe 演出 HTML・規程 PDF
 ```
@@ -96,7 +96,7 @@ public/                    # 画像・フォント・iframe 演出 HTML・規程
 
 ## コンテンツの編集
 
-- **お知らせ / 採用情報** … Notion のデータベースを編集すると即時に反映（`no-store` で都度取得）。
+- **お知らせ / 採用情報** … `content/news/<番号>.md`・`content/recruit/<番号>.md` を足す・直して PR を出す。main に入るとサイトに出る。書き方は [docs/content/README.md](docs/content/README.md)。
 - **メンバーインタビュー** … `content/interview/<member-id>.md` を追加・編集。`src/data/members.ts` の `id` と一致させると、メンバー詳細にインタビューが表示される。
 - **メンバー / サービス / 会社情報 / 沿革 / カルチャー** … `src/data/` 配下の各ファイルを編集。
 

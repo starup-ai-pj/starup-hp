@@ -2,11 +2,14 @@
 
 import { NewsPost } from '@/lib/news'
 import { useTranslations } from 'next-intl'
-import NotionBlockRenderer from '@/components/notion/NotionBlockRenderer'
+import type { ReactNode } from 'react'
+import { formatDotDate } from '@/lib/content/format-date'
 import ShareButtons from '@/components/ui/ShareButtons'
 import Image from 'next/image'
 
 interface NewsDetailContentSectionProps {
+  /** 本文。ページ（サーバー側）で Markdown から作って渡す */
+  body: ReactNode
   post: NewsPost
 }
 
@@ -18,7 +21,7 @@ function getNewsImage(customImage?: string): string {
   return customImage || DEFAULT_NEWS_IMAGE
 }
 
-export default function NewsDetailContentSection({ post }: NewsDetailContentSectionProps) {
+export default function NewsDetailContentSection({ post, body }: NewsDetailContentSectionProps) {
   const t = useTranslations('sections.news.detail')
   return (
     <div className="bg-white pt-16 md:pt-24">
@@ -44,7 +47,7 @@ export default function NewsDetailContentSection({ post }: NewsDetailContentSect
             {/* Date */}
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-500">
-                {new Date(post.date).toLocaleDateString('ja-JP', { year: 'numeric', month: 'short', day: 'numeric' }).replace(/年|月/g, '').toUpperCase()}
+                {formatDotDate(post.date)}
               </div>
             </div>
             
@@ -80,7 +83,7 @@ export default function NewsDetailContentSection({ post }: NewsDetailContentSect
             {/* 右側: 日付とその他の情報 */}
             <div className="col-span-2">
               <div className="text-right">
-                <div className="text-sm text-gray-500 mb-2">{new Date(post.date).toLocaleDateString('ja-JP', { year: 'numeric', month: 'short', day: 'numeric' }).replace(/年|月/g, '').toUpperCase()}</div>
+                <div className="text-sm text-gray-500 mb-2">{formatDotDate(post.date)}</div>
                 <div className="text-xs text-gray-400 mb-1">{new Date(post.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }).toUpperCase()}</div>
                 <div className="text-xs text-gray-400 mb-4">{new Date(post.date).getFullYear()}</div>
               </div>
@@ -111,7 +114,7 @@ export default function NewsDetailContentSection({ post }: NewsDetailContentSect
           {/* Mobile Layout */}
           <div className="block lg:hidden">
             <div className="max-w-none prose prose-gray">
-              <NotionBlockRenderer blocks={post.blocks} />
+              {body}
             </div>
             
             {/* Mobile Share Section */}
@@ -127,7 +130,7 @@ export default function NewsDetailContentSection({ post }: NewsDetailContentSect
             <div className="col-span-2"></div>
             <div className="col-span-8 border-r border-gray-700 pr-8">
               <div className="max-w-none prose prose-lg prose-gray">
-                <NotionBlockRenderer blocks={post.blocks} />
+                {body}
               </div>
             </div>
 

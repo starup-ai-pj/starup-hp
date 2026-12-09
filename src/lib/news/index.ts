@@ -1,60 +1,49 @@
 /**
  * News データレイヤー
- * Notion の News データベースから取得・整形する。
- * Notion DB の構造（プロパティ名）はこのファイルに閉じている。
+ * content/news/<ID>.md から読む。書き方は docs/content/README.md。
  */
 
-import { requireEnv } from '@/lib/notion/client'
-import { createContentRepository } from '@/lib/notion/repository'
-import { byManualOrder } from '@/lib/notion/ordering'
-import { getPageFileSrc } from '@/lib/notion/image'
-import {
-  getUniqueId,
-  getTitle,
-  getDate,
-  getMultiSelect,
-  getRichText,
-} from '@/lib/notion/fields'
+import { readEntries, readEntry, str, list, order, byOrderThenDateDesc, type MarkdownEntry } from '@/lib/content/markdown'
 import { NewsPost, NewsListItem } from './types'
 
 export type { NewsPost, NewsListItem } from './types'
 
 const DEFAULT_IMAGE = '/images/news/news-detail.webp'
 
-const repository = createContentRepository<NewsListItem, NewsPost>(
-  () => requireEnv('NOTION_NEWS_DATABASE_ID'),
-  [{ property: 'Date', direction: 'descending' }],
-  {
-    getId: (page) => getUniqueId(page, 'ID'),
-    toListItem: (page) => ({
-      id: getUniqueId(page, 'ID'),
-      title: getTitle(page, 'Name'),
-      date: getDate(page, 'Date'),
-      tags: getMultiSelect(page, 'Tags'),
-      summary: getRichText(page, 'Description'),
-      thumbnail: getPageFileSrc(page, 'Thumbnail') || DEFAULT_IMAGE,
-    }),
-    toPost: (page, blocks) => ({
-      id: getUniqueId(page, 'ID'),
-      title: getTitle(page, 'Name'),
-      date: getDate(page, 'Date'),
-      tags: getMultiSelect(page, 'Tags'),
-      summary: getRichText(page, 'Description'),
-      blocks,
-      thumbnail: getPageFileSrc(page, 'Thumbnail') || DEFAULT_IMAGE,
-    }),
-  },
-  {
-    // 手動並び順（Order 昇順）を優先。未設定は Date 降順のまま最後尾へ。
-    orderListItems: byManualOrder('Order'),
+function toPost(e: MarkdownEntry): NewsPost {
+  return {
+    id: e.id,
+    title: str(e.data.title),
+    date: str(e.data.date),
+    tags: list(e.data.tags),
+    summary: str(e.data.summary),
+    thumbnail: str(e.data.thumbnail) || DEFAULT_IMAGE,
+    order: order(e.data.order),
+    body: e.body,
   }
-)
+}
 
-/** ニュース一覧を取得（日付降順） */
-export const getAllNewsForList = repository.getAllForList
+function toListItem(e: MarkdownEntry): NewsListItem {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { body, ...item } = toPost(e)
+  return item
+}
+
+/** ニュース一覧を取得（order 優先、その後は日付の新しい順） */
+export async function getAllNewsForList(): Promise<NewsListItem[]> {
+  return readEntries('news').map(toListItem).sort(byOrderThenDateDesc)
+}
 
 /** IDでニュース記事を取得（見つからなければ null） */
-export const getNewsPostById = repository.getById
+export async function getNewsPostById(id: string): Promise<NewsPost | null> {
+  const e = readEntry('news', id)
+  return e ? toPost(e) : null
+}
+
+/** 全記事の ID（詳細ページをビルド時に作るため） */
+export function getAllNewsIds(): string[] {
+  return readEntries('news').map((e) => e.id)
+}
 
 /** 最新のニュースを指定件数取得 */
 export async function getLatestNews(limit: number = 3): Promise<NewsListItem[]> {

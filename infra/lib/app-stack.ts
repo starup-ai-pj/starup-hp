@@ -62,11 +62,8 @@ export class AppStack extends cdk.Stack {
       environment: {
         AWS_LWA_ENABLE_COMPRESSION: 'true',
         PORT: '3000',
-        // お知らせ・採用情報の表示（Notion）
+        // フォーム（お問い合わせ・応募）の登録先（Notion）。お知らせ・求人の記事は content/ の Markdown（#83）
         NOTION_API_KEY: param('NOTION_API_KEY'),
-        NOTION_NEWS_DATABASE_ID: param('NOTION_NEWS_DATABASE_ID'),
-        NOTION_RECRUIT_DATABASE_ID: param('NOTION_RECRUIT_DATABASE_ID'),
-        // フォームの登録先（Notion）
         NOTION_DATA_SOURCE_ID: param('NOTION_DATA_SOURCE_ID'),
         NOTION_RECRUIT_DATA_SOURCE_ID: param('NOTION_RECRUIT_DATA_SOURCE_ID'),
         // お問い合わせの通知（Slack）
@@ -140,13 +137,6 @@ export class AppStack extends cdk.Stack {
           origin: lambdaOrigin,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: nextImageCachePolicy,
-          functionAssociations,
-        },
-        // Notion の画像のプロキシ。URL に版が入っていて中身が変わらないので、Next.js が返す 1 年のキャッシュに従う
-        '/api/notion-image/*': {
-          origin: lambdaOrigin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
           functionAssociations,
         },
         '/api/*': lambdaNoCache,

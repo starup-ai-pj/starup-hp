@@ -2,13 +2,11 @@
  * News 型定義
  */
 
-import { NotionBlock } from '@/lib/notion/types'
-
 /**
  * ニュース記事の完全なデータ型（詳細ページで使用）
  */
 export interface NewsPost {
-  /** 記事ID（Notionのunique_id.numberを文字列化） */
+  /** 記事ID（content/news/<ID>.md のファイル名） */
   id: string
   /** 記事タイトル */
   title: string
@@ -18,13 +16,15 @@ export interface NewsPost {
   tags: string[]
   /** 記事概要 */
   summary: string
-  /** 記事本文（Notionブロック配列） */
-  blocks: NotionBlock[]
+  /** 記事本文（Markdown） */
+  body: string
   /** サムネイル画像URL */
   thumbnail: string
+  /** 一覧の並び順（任意。小さいほど上。書いていなければ日付の新しい順で後ろ） */
+  order: number | null
 }
 
 /**
- * ニュース一覧表示用のデータ型（本文ブロックを含まない軽量版）
+ * ニュース一覧表示用のデータ型（本文を含まない軽量版）
  */
-export type NewsListItem = Omit<NewsPost, 'blocks'>
+export type NewsListItem = Omit<NewsPost, 'body'>
