@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { getRecruitPostById, getAllRecruitsForList } from '@/lib/recruit'
+import { getRecruitPostById, getAllRecruitsForList, getAllRecruitIds } from '@/lib/recruit'
+import { routing } from '@/i18n/routing'
+import MarkdownBody from '@/components/content/MarkdownBody'
 import RecruitDetailContentSection from '@/components/sections/recruit/detail/RecruitDetailContentSection'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
@@ -67,6 +69,11 @@ export async function generateMetadata({ params }: RecruitPostPageProps): Promis
   }
 }
 
+/** 求人はリポジトリのファイルなので、ビルド時に全部作る */
+export function generateStaticParams() {
+  return routing.locales.flatMap((locale) => getAllRecruitIds().map((slug) => ({ locale, slug })))
+}
+
 export default async function RecruitPostPage({ params }: RecruitPostPageProps) {
   const { locale, slug } = await params
   setRequestLocale(locale)
@@ -125,7 +132,7 @@ export default async function RecruitPostPage({ params }: RecruitPostPageProps) 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingLd) }}
       />
       <Header />
-      <RecruitDetailContentSection post={post} allRecruits={allRecruits} />
+      <RecruitDetailContentSection post={post} allRecruits={allRecruits} body={<MarkdownBody body={post.body} />} />
       <Footer />
     </div>
   )
