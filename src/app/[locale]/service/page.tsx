@@ -1,3 +1,5 @@
+import { pageMetadata } from '@/lib/seo'
+import type { Metadata } from 'next'
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
 import ServiceHeroSection from "@/components/sections/service/HeroSection"
@@ -9,13 +11,10 @@ interface ServicePageProps {
   params: Promise<{ locale: string }>
 }
 
-export async function generateMetadata({ params }: ServicePageProps) {
+export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "sections.service.meta" })
-  return {
-    title: t("title"),
-    description: t("description"),
-  }
+  return pageMetadata({ locale, path: "/service", title: t("title"), description: t("description") })
 }
 
 export default async function ServicePage({ params }: ServicePageProps) {

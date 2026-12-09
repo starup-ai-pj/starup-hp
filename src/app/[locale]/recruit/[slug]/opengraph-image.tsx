@@ -80,7 +80,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
             {location && <span>📍 {location}</span>}
             {employment && <span>{employment}</span>}
           </div>
-          <div style={{ fontSize: 22, color: '#7e8aa5' }}>starup.co.jp</div>
+          <div style={{ fontSize: 22, color: '#7e8aa5' }}>www.starup01.jp</div>
         </div>
       </div>
     ),

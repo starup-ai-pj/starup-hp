@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { getMembers, getMember, memberAssets } from '@/data/members'
 import { getInterviewByMemberId, getInterviewPreview } from '@/lib/interview'
 import { setRequestLocale } from 'next-intl/server'
+import { pageMetadata } from '@/lib/seo'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import MemberDetailSection from '@/components/sections/member/MemberDetailSection'
@@ -21,15 +22,7 @@ export async function generateMetadata({ params }: MemberDetailPageProps): Promi
   if (!member) return {}
   const title = `${member.name}｜STAR UP Member`
   const description = `${member.position} ${member.name}｜${member.description}`
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      images: member.image ? [member.image] : undefined,
-    },
-  }
+  return pageMetadata({ locale, path: `/member/${id}`, title, description, image: member.image })
 }
 
 export default async function MemberDetailPage({ params }: MemberDetailPageProps) {

@@ -1,4 +1,6 @@
-import { setRequestLocale } from "next-intl/server"
+import { pageMetadata } from '@/lib/seo'
+import type { Metadata } from 'next'
+import { getTranslations, setRequestLocale } from "next-intl/server"
 import Header from "@/components/layout/Header"
 import HeroSection from "@/components/sections/home/HeroSection"
 import VisionSection from "@/components/sections/home/VisionSection"
@@ -12,6 +14,18 @@ import TechBlogCta from "@/components/sections/common/TechBlogCta"
 
 interface HomeProps {
   params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata({ params }: HomeProps): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'metadata' })
+  return pageMetadata({
+    locale,
+    path: '/',
+    title: t('title'),
+    description: t('description'),
+    ogDescription: t('ogDescription'),
+  })
 }
 
 export default async function Home({ params }: HomeProps) {

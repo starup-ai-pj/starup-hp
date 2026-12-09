@@ -7,12 +7,11 @@ import MarkdownBody from '@/components/content/MarkdownBody'
 import RecruitDetailContentSection from '@/components/sections/recruit/detail/RecruitDetailContentSection'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
+import { SITE_URL, pageMetadata } from '@/lib/seo'
 
 interface RecruitPostPageProps {
   params: Promise<{ locale: string; slug: string }>
 }
-
-const SITE_URL = 'https://starup.co.jp'
 
 export async function generateMetadata({ params }: RecruitPostPageProps): Promise<Metadata> {
   const { locale, slug } = await params
@@ -45,28 +44,8 @@ export async function generateMetadata({ params }: RecruitPostPageProps): Promis
     ...(post.employmentType || []),
   ].filter(Boolean) as string[]
 
-  return {
-    title,
-    description,
-    keywords,
-    alternates: {
-      canonical: locale === 'ja' ? url : `/en${url}`,
-      languages: { ja: url, en: `/en${url}` },
-    },
-    openGraph: {
-      title,
-      description,
-      url: locale === 'ja' ? url : `/en${url}`,
-      images: [image],
-      type: 'article',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [image],
-    },
-  }
+  // 画像は同じフォルダの opengraph-image.tsx が作る（ファイルの画像のほうが優先される）
+  return pageMetadata({ locale, path: url, title, description, image, keywords, type: 'article' })
 }
 
 /** 求人はリポジトリのファイルなので、ビルド時に全部作る */

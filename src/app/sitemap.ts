@@ -3,7 +3,7 @@ import { getAllRecruitsForList } from '@/lib/recruit'
 import { getAllNewsForList } from '@/lib/news'
 import { memberAssets } from '@/data/members'
 
-const SITE_URL = 'https://starup.co.jp'
+import { SITE_URL } from '@/lib/seo'
 
 type RouteMeta = Omit<MetadataRoute.Sitemap[number], 'url' | 'alternates'>
 
