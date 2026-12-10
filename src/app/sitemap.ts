@@ -19,26 +19,26 @@ function localizedEntries(path: string, meta: RouteMeta): MetadataRoute.Sitemap 
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date()
-
+  // 固定ページ・メンバーは本当の更新日が分からないので lastModified を出さない。
+  // ビルドした日時を入れると、毎回「全部更新された」と伝わり、Google に信用されなくなる。
   const staticPaths: { path: string; meta: RouteMeta }[] = [
-    { path: '/', meta: { lastModified: now, changeFrequency: 'weekly', priority: 1.0 } },
-    { path: '/about', meta: { lastModified: now, changeFrequency: 'monthly', priority: 0.8 } },
-    { path: '/service', meta: { lastModified: now, changeFrequency: 'monthly', priority: 0.8 } },
-    { path: '/member', meta: { lastModified: now, changeFrequency: 'monthly', priority: 0.7 } },
-    { path: '/news', meta: { lastModified: now, changeFrequency: 'weekly', priority: 0.7 } },
-    { path: '/contact', meta: { lastModified: now, changeFrequency: 'yearly', priority: 0.5 } },
-    { path: '/recruit', meta: { lastModified: now, changeFrequency: 'weekly', priority: 0.9 } },
-    { path: '/recruit/jobs', meta: { lastModified: now, changeFrequency: 'weekly', priority: 0.9 } },
-    { path: '/recruit/culture', meta: { lastModified: now, changeFrequency: 'monthly', priority: 0.7 } },
-    { path: '/recruitment-disclosure', meta: { lastModified: now, changeFrequency: 'yearly', priority: 0.3 } },
-    { path: '/information-security-policy', meta: { lastModified: now, changeFrequency: 'yearly', priority: 0.3 } },
+    { path: '/', meta: { changeFrequency: 'weekly', priority: 1.0 } },
+    { path: '/about', meta: { changeFrequency: 'monthly', priority: 0.8 } },
+    { path: '/service', meta: { changeFrequency: 'monthly', priority: 0.8 } },
+    { path: '/member', meta: { changeFrequency: 'monthly', priority: 0.7 } },
+    { path: '/news', meta: { changeFrequency: 'weekly', priority: 0.7 } },
+    { path: '/contact', meta: { changeFrequency: 'yearly', priority: 0.5 } },
+    { path: '/recruit', meta: { changeFrequency: 'weekly', priority: 0.9 } },
+    { path: '/recruit/jobs', meta: { changeFrequency: 'weekly', priority: 0.9 } },
+    { path: '/recruit/culture', meta: { changeFrequency: 'monthly', priority: 0.7 } },
+    { path: '/recruitment-disclosure', meta: { changeFrequency: 'yearly', priority: 0.3 } },
+    { path: '/information-security-policy', meta: { changeFrequency: 'yearly', priority: 0.3 } },
   ]
 
   const staticRoutes = staticPaths.flatMap(({ path, meta }) => localizedEntries(path, meta))
 
   const memberRoutes = memberAssets.flatMap((m) =>
-    localizedEntries(`/member/${m.id}`, { lastModified: now, changeFrequency: 'monthly', priority: 0.6 })
+    localizedEntries(`/member/${m.id}`, { changeFrequency: 'monthly', priority: 0.6 })
   )
 
   const [recruits, news] = await Promise.all([
@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const recruitRoutes = recruits.flatMap((r) =>
     localizedEntries(`/recruit/${r.id}`, {
-      lastModified: r.date ? new Date(r.date) : now,
+      ...(r.date ? { lastModified: new Date(r.date) } : {}),
       changeFrequency: 'weekly',
       priority: 0.8,
     })
@@ -56,7 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const newsRoutes = news.flatMap((n) =>
     localizedEntries(`/news/${n.id}`, {
-      lastModified: n.date ? new Date(n.date) : now,
+      ...(n.date ? { lastModified: new Date(n.date) } : {}),
       changeFrequency: 'monthly',
       priority: 0.6,
     })

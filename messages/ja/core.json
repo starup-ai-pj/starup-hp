@@ -48,7 +48,9 @@
     "member": "メンバー",
     "recruit": "キャリア",
     "contact": "お問い合わせ",
-    "newsDetail": "記事詳細"
+    "newsDetail": "記事詳細",
+    "home": "ホーム",
+    "jobs": "募集職種"
   },
   "footer": {
     "infoSecurityPolicy": "情報セキュリティ基本方針",

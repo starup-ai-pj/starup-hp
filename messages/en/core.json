@@ -48,7 +48,9 @@
     "member": "Member",
     "recruit": "Career",
     "contact": "Contact",
-    "newsDetail": "Article"
+    "newsDetail": "Article",
+    "home": "Home",
+    "jobs": "Open Positions"
   },
   "footer": {
     "infoSecurityPolicy": "Information Security Policy",

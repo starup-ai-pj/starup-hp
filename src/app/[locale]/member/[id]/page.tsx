@@ -2,8 +2,10 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getMembers, getMember, memberAssets } from '@/data/members'
 import { getInterviewByMemberId, getInterviewPreview } from '@/lib/interview'
-import { setRequestLocale } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { pageMetadata } from '@/lib/seo'
+import { breadcrumbLd, jsonLdGraph, personLd } from '@/lib/structured-data'
+import JsonLd from '@/components/seo/JsonLd'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import MemberDetailSection from '@/components/sections/member/MemberDetailSection'
@@ -39,8 +41,19 @@ export default async function MemberDetailPage({ params }: MemberDetailPageProps
     .slice(0, 4)
     .map(m => ({ member: m, preview: getInterviewPreview(m.id) }))
 
+  const tb = await getTranslations({ locale, namespace: 'breadcrumb' })
+  const ld = jsonLdGraph(
+    personLd(locale, { ...member, id }),
+    breadcrumbLd(locale, [
+      { name: tb('home'), path: '/' },
+      { name: tb('member'), path: '/member' },
+      { name: member.name, path: `/member/${id}` },
+    ])
+  )
+
   return (
     <div className="relative">
+      <JsonLd json={ld} />
       <Header />
       <MemberDetailSection member={member} interview={interview} otherMembers={otherMembers} />
       <Footer />
