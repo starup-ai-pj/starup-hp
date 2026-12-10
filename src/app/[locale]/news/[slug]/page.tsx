@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { pageMetadata } from '@/lib/seo'
+import { breadcrumbLd, jsonLdGraph, newsArticleLd } from '@/lib/structured-data'
+import JsonLd from '@/components/seo/JsonLd'
 import { getNewsPostById, getAllNewsIds } from '@/lib/news'
 import { routing } from '@/i18n/routing'
 import MarkdownBody from '@/components/content/MarkdownBody'
@@ -44,8 +46,19 @@ export default async function NewsPostPage({ params }: NewsPostPageProps) {
     notFound()
   }
 
+  const tb = await getTranslations({ locale, namespace: 'breadcrumb' })
+  const ld = jsonLdGraph(
+    newsArticleLd(locale, post),
+    breadcrumbLd(locale, [
+      { name: tb('home'), path: '/' },
+      { name: tb('news'), path: '/news' },
+      { name: post.title, path: `/news/${post.id}` },
+    ])
+  )
+
   return (
     <div className="min-h-screen">
+      <JsonLd json={ld} />
       <Header />
       <NewsDetailContentSection post={post} body={<MarkdownBody body={post.body} />} />
       <Footer />
