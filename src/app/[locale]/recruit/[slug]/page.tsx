@@ -8,6 +8,8 @@ import RecruitDetailContentSection from '@/components/sections/recruit/detail/Re
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { SITE_URL, pageMetadata } from '@/lib/seo'
+import { ORGANIZATION_ID, breadcrumbLd, jsonLdGraph } from '@/lib/structured-data'
+import JsonLd from '@/components/seo/JsonLd'
 
 interface RecruitPostPageProps {
   params: Promise<{ locale: string; slug: string }>
@@ -65,13 +67,13 @@ export default async function RecruitPostPage({ params }: RecruitPostPageProps) 
   }
 
   const allRecruits = await getAllRecruitsForList()
+  const tb = await getTranslations({ locale, namespace: 'breadcrumb' })
 
   const imageUrl = post.thumbnail?.startsWith('http')
     ? post.thumbnail
     : `${SITE_URL}${post.thumbnail || '/images/recruit/hero.jpg'}`
 
   const jobPostingLd = {
-    '@context': 'https://schema.org',
     '@type': 'JobPosting',
     title: post.title,
     description: [post.summary, post.benefits, post.workingHours && `${t('workingHoursLabel')}: ${post.workingHours}`, post.holidays && `${t('holidaysLabel')}: ${post.holidays}`]
@@ -80,10 +82,11 @@ export default async function RecruitPostPage({ params }: RecruitPostPageProps) 
     datePosted: post.date,
     employmentType: post.employmentType,
     hiringOrganization: {
+      '@id': ORGANIZATION_ID,
       '@type': 'Organization',
-      name: 'STARUP',
+      name: '株式会社STAR UP',
       sameAs: SITE_URL,
-      logo: `${SITE_URL}/favicon.svg`,
+      logo: `${SITE_URL}/images/logo.png`,
     },
     jobLocation: {
       '@type': 'Place',
@@ -106,9 +109,16 @@ export default async function RecruitPostPage({ params }: RecruitPostPageProps) 
 
   return (
     <div className="min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingLd) }}
+      <JsonLd
+        json={jsonLdGraph(
+          jobPostingLd,
+          breadcrumbLd(locale, [
+            { name: tb('home'), path: '/' },
+            { name: tb('recruit'), path: '/recruit' },
+            { name: tb('jobs'), path: '/recruit/jobs' },
+            { name: post.title, path: `/recruit/${post.id}` },
+          ])
+        )}
       />
       <Header />
       <RecruitDetailContentSection post={post} allRecruits={allRecruits} body={<MarkdownBody body={post.body} />} />

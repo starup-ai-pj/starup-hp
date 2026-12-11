@@ -1,4 +1,6 @@
 import { pageMetadata } from '@/lib/seo'
+import { jsonLdGraph, organizationLd, websiteLd } from '@/lib/structured-data'
+import JsonLd from '@/components/seo/JsonLd'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import Header from "@/components/layout/Header"
@@ -34,6 +36,7 @@ export default async function Home({ params }: HomeProps) {
 
   return (
     <div className="relative">
+      <JsonLd json={jsonLdGraph(organizationLd(locale), websiteLd(locale))} />
       <div className="overflow-x-hidden">
         <Header />
         <HeroSection />
