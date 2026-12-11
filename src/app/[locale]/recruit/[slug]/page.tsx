@@ -8,7 +8,7 @@ import RecruitDetailContentSection from '@/components/sections/recruit/detail/Re
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { SITE_URL, pageMetadata } from '@/lib/seo'
-import { ORGANIZATION_ID, breadcrumbLd, jsonLdGraph } from '@/lib/structured-data'
+import { ORGANIZATION_ID, breadcrumbLd, jobEmploymentTypes, jsonLdGraph, salaryLd } from '@/lib/structured-data'
 import JsonLd from '@/components/seo/JsonLd'
 
 interface RecruitPostPageProps {
@@ -73,6 +73,8 @@ export default async function RecruitPostPage({ params }: RecruitPostPageProps) 
     ? post.thumbnail
     : `${SITE_URL}${post.thumbnail || '/images/recruit/hero.jpg'}`
 
+  const baseSalary = post.salary ? salaryLd(post.salary) : null
+
   const jobPostingLd = {
     '@type': 'JobPosting',
     title: post.title,
@@ -80,7 +82,7 @@ export default async function RecruitPostPage({ params }: RecruitPostPageProps) 
       .filter(Boolean)
       .join('\n\n'),
     datePosted: post.date,
-    employmentType: post.employmentType,
+    employmentType: jobEmploymentTypes(post.employmentType || []),
     hiringOrganization: {
       '@id': ORGANIZATION_ID,
       '@type': 'Organization',
@@ -88,15 +90,21 @@ export default async function RecruitPostPage({ params }: RecruitPostPageProps) 
       sameAs: SITE_URL,
       logo: `${SITE_URL}/images/logo.png`,
     },
+    // 勤務地は「リモート,京都御所オフィス」のように書いてある。京都のオフィス + リモート可として出す
     jobLocation: {
       '@type': 'Place',
       address: {
         '@type': 'PostalAddress',
-        addressLocality: post.location || t('locationFallback'),
+        addressLocality: post.location?.includes('京都') ? '京都市' : post.location || t('locationFallback'),
+        ...(post.location?.includes('京都') ? { addressRegion: '京都府' } : {}),
         addressCountry: 'JP',
       },
     },
-    ...(post.salary && { baseSalary: post.salary }),
+    ...(post.location?.includes('リモート') && {
+      jobLocationType: 'TELECOMMUTE',
+      applicantLocationRequirements: { '@type': 'Country', name: 'JP' },
+    }),
+    ...(baseSalary && { baseSalary }),
     ...(post.jobType.length > 0 && { occupationalCategory: post.jobType.join(', ') }),
     image: imageUrl,
     url: `${SITE_URL}/recruit/${post.id}`,

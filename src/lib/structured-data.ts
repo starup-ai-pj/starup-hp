@@ -77,8 +77,8 @@ export function newsArticleLd(
     '@id': `${url}#article`,
     headline: post.title,
     description: post.summary || undefined,
-    datePublished: post.date,
-    dateModified: post.date,
+    datePublished: jstDateTime(post.date),
+    dateModified: jstDateTime(post.date),
     image: [abs(post.thumbnail)],
     url,
     mainEntityOfPage: url,
@@ -109,4 +109,46 @@ export function personLd(
 export function jsonLdGraph(...nodes: Json[]): string {
   // "</script>" で閉じられないように < をエスケープする
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replace(/</g, '\\u003c')
+}
+
+/** "2026-09-03" → "2026-09-03T00:00:00+09:00"（Google は日時とタイムゾーンを求める） */
+export function jstDateTime(date: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+09:00` : date
+}
+
+const EMPLOYMENT_TYPES: Record<string, string> = {
+  正社員: 'FULL_TIME',
+  契約社員: 'CONTRACTOR',
+  業務委託: 'CONTRACTOR',
+  パート: 'PART_TIME',
+  アルバイト: 'PART_TIME',
+  インターン: 'INTERN',
+}
+
+/** 求人の雇用形態（日本語）を、Google の決まった値（FULL_TIME など）にする。分からないものはそのまま */
+export function jobEmploymentTypes(types: string[]): string[] {
+  return types.map((t) => EMPLOYMENT_TYPES[t.trim()] ?? t)
+}
+
+const SALARY_UNITS: Record<string, string> = { 時給: 'HOUR', 日給: 'DAY', 月給: 'MONTH', 年収: 'YEAR', 年俸: 'YEAR' }
+
+/**
+ * 「月給500,000円〜1,000,000円」のような文字を、Google の給与の形（MonetaryAmount）にする。
+ * 読めない書き方なら null（その場合は baseSalary を出さない）
+ */
+export function salaryLd(text: string): Json | null {
+  const m = text.match(/^\s*(時給|日給|月給|年収|年俸)\s*([\d,]+)\s*円?\s*(?:[〜~～-]\s*([\d,]+)\s*円?)?/)
+  if (!m) return null
+  const num = (s: string) => Number(s.replace(/,/g, ''))
+  const min = num(m[2])
+  const max = m[3] ? num(m[3]) : undefined
+  return {
+    '@type': 'MonetaryAmount',
+    currency: 'JPY',
+    value: {
+      '@type': 'QuantitativeValue',
+      ...(max ? { minValue: min, maxValue: max } : { value: min }),
+      unitText: SALARY_UNITS[m[1]],
+    },
+  }
 }
